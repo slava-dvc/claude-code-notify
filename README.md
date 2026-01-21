@@ -5,7 +5,7 @@ Get macOS notifications when Claude Code needs your attention in the terminal.
 ## Install
 
 ```bash
-git clone https://github.com/vr-beep/claude-code-notify.git
+git clone https://github.com/slava-dvc/claude-code-notify.git
 cd claude-code-notify
 ./install.sh
 ```
