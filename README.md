@@ -46,4 +46,9 @@ Uses [Claude Code hooks](https://docs.anthropic.com/en/docs/claude-code/hooks) t
 ## Requirements
 
 - macOS
+- Python 3 (pre-installed on macOS)
 - Claude Code CLI
+
+## License
+
+MIT

@@ -40,14 +40,23 @@ if [[ -f "$SETTINGS_FILE" ]]; then
         echo -e "${YELLOW}!${NC} Hooks already configured in settings.json"
     else
         # Merge hooks into existing settings
-        python3 << 'PYTHON'
+        python3 << 'PYTHON' || { echo -e "${RED}Error: Failed to update settings.json${NC}"; exit 1; }
 import json
 import os
+import sys
 
 settings_file = os.path.expanduser("~/.claude/settings.json")
 
-with open(settings_file, 'r') as f:
-    settings = json.load(f)
+try:
+    with open(settings_file, 'r') as f:
+        settings = json.load(f)
+except json.JSONDecodeError as e:
+    print(f"Error: settings.json has invalid JSON syntax: {e}")
+    print("Fix the syntax error or restore from settings.json.backup")
+    sys.exit(1)
+except Exception as e:
+    print(f"Error reading settings.json: {e}")
+    sys.exit(1)
 
 hook_entry = {
     "hooks": [{"type": "command", "command": "bash ~/.claude/hooks/notify.sh"}]
@@ -65,9 +74,13 @@ for event in ["Stop", "Notification"]:
     if not exists:
         settings["hooks"][event].append(hook_entry)
 
-with open(settings_file, 'w') as f:
-    json.dump(settings, f, indent=2)
-    f.write('\n')
+try:
+    with open(settings_file, 'w') as f:
+        json.dump(settings, f, indent=2)
+        f.write('\n')
+except Exception as e:
+    print(f"Error writing settings.json: {e}")
+    sys.exit(1)
 PYTHON
         echo -e "${GREEN}✓${NC} Added notification hooks to settings.json"
     fi

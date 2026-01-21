@@ -13,6 +13,11 @@ get_json_value() {
     echo "$input" | grep -o "\"$1\"[[:space:]]*:[[:space:]]*\"[^\"]*\"" | sed 's/.*: *"\([^"]*\)".*/\1/' | head -1
 }
 
+# Escape special characters for AppleScript
+escape_for_applescript() {
+    echo "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'
+}
+
 event=$(get_json_value "hook_event_name")
 notification_type=$(get_json_value "notification_type")
 message=$(get_json_value "message")
@@ -54,6 +59,11 @@ case "$event" in
     body="${message:-Needs attention}"
     ;;
 esac
+
+# Escape for safe AppleScript execution
+title=$(escape_for_applescript "$title")
+body=$(escape_for_applescript "$body")
+sound=$(escape_for_applescript "$sound")
 
 # Send macOS notification
 osascript -e "display notification \"$body\" with title \"$title\" sound name \"$sound\"" 2>/dev/null

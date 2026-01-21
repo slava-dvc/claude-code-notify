@@ -21,15 +21,25 @@ else
 fi
 
 # Remove hooks from settings.json
+RED='\033[0;31m'
 if [[ -f "$SETTINGS_FILE" ]]; then
-    python3 << 'PYTHON'
+    python3 << 'PYTHON' || { echo -e "${RED}Error: Failed to update settings.json${NC}"; exit 1; }
 import json
 import os
+import sys
 
 settings_file = os.path.expanduser("~/.claude/settings.json")
 
-with open(settings_file, 'r') as f:
-    settings = json.load(f)
+try:
+    with open(settings_file, 'r') as f:
+        settings = json.load(f)
+except json.JSONDecodeError as e:
+    print(f"Error: settings.json has invalid JSON syntax: {e}")
+    print("You may need to manually edit the file to remove notify.sh hooks")
+    sys.exit(1)
+except Exception as e:
+    print(f"Error reading settings.json: {e}")
+    sys.exit(1)
 
 if "hooks" in settings:
     for event in ["Stop", "Notification"]:
@@ -47,9 +57,13 @@ if "hooks" in settings:
     if not settings["hooks"]:
         del settings["hooks"]
 
-with open(settings_file, 'w') as f:
-    json.dump(settings, f, indent=2)
-    f.write('\n')
+try:
+    with open(settings_file, 'w') as f:
+        json.dump(settings, f, indent=2)
+        f.write('\n')
+except Exception as e:
+    print(f"Error writing settings.json: {e}")
+    sys.exit(1)
 PYTHON
     echo -e "${GREEN}✓${NC} Removed hooks from settings.json"
 fi
